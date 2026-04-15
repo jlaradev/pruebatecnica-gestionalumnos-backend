@@ -66,6 +66,13 @@ public class NotaRepositoryTest {
         alumno.setFecha_nacimiento(LocalDate.of(1999, 5, 15));
         Alumno alumnoGuardado = entityManager.persist(alumno);
 
+        Alumno alumno2 = new Alumno();
+        alumno2.setNombre("Carlos");
+        alumno2.setApellido("Lopez");
+        alumno2.setEmail("carlos.lopez@email.com");
+        alumno2.setFecha_nacimiento(LocalDate.of(1998, 3, 10));
+        Alumno alumno2Guardado = entityManager.persist(alumno2);
+
         Materia materia1 = new Materia();
         materia1.setNombre("Física");
         materia1.setCodigo("FIS-102");
@@ -92,12 +99,23 @@ public class NotaRepositoryTest {
         nota2.setMateria(materia2Guardada);
         entityManager.persist(nota2);
 
+        Nota nota3 = new Nota();
+        nota3.setValor(3.5);
+        nota3.setFecha_registro(LocalDateTime.of(2026, 4, 15, 11, 0, 0));
+        nota3.setAlumno(alumno2Guardado);
+        nota3.setMateria(materia1Guardada);
+        entityManager.persist(nota3);
+
         entityManager.flush();
         entityManager.clear();
 
-        List<Nota> notas = notaRepository.findAll();
+        List<Nota> notasMaria = notaRepository.findByAlumnoId(alumnoGuardado.getId());
+        List<Nota> notasCarlos = notaRepository.findByAlumnoId(alumno2Guardado.getId());
 
-        assertThat(notas).hasSize(2);
-        assertThat(notas).extracting(Nota::getValor).containsExactlyInAnyOrder(3.8, 4.2);
+        assertThat(notasMaria).hasSize(2);
+        assertThat(notasMaria).extracting(Nota::getValor).containsExactlyInAnyOrder(3.8, 4.2);
+
+        assertThat(notasCarlos).hasSize(1);
+        assertThat(notasCarlos).extracting(Nota::getValor).containsExactlyInAnyOrder(3.5);
     }
 }
