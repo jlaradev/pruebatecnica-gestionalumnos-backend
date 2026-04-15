@@ -3,6 +3,7 @@ package com.prueba.backend.dto;
 import java.util.List;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
 
 import com.prueba.backend.dto.alumno.AlumnoRequestDTO;
 import com.prueba.backend.dto.alumno.AlumnoResponseDTO;
@@ -14,7 +15,7 @@ import com.prueba.backend.model.Alumno;
 import com.prueba.backend.model.Materia;
 import com.prueba.backend.model.Nota;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface DTOMapper {
 
     Alumno toAlumnoEntity(AlumnoRequestDTO dto);
