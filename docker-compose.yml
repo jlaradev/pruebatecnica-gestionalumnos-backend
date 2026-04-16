@@ -10,6 +10,24 @@ services:
       - "${DB_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./db_backup:/docker-entrypoint-initdb.d 
+    entrypoint: >
+      bash -c "chmod +x /docker-entrypoint-initdb.d/init-db.sh && docker-entrypoint.sh postgres"
+
+  api:
+    build: .
+    container_name: prueba_api
+    ports:
+      - "${SPRING_LOCAL_PORT}:${SPRING_LOCAL_PORT}"
+    environment:
+      DB_URI: jdbc:postgresql://db:5432/${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DRIVER: ${DB_DRIVER}
+      FRONTEND_URL: ${FRONTEND_URL}
+      SERVER_PORT: ${SPRING_LOCAL_PORT}
+    depends_on:
+      - db
 
 volumes:
   postgres_data:
