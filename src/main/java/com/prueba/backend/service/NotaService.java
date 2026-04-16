@@ -1,6 +1,7 @@
 package com.prueba.backend.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -39,11 +40,22 @@ public class NotaService {
         nota.setMateria(materia);
         
         Nota notaGuardada = notaRepository.save(nota);
-        return dtoMapper.toNotaResponseDTO(notaGuardada);
+        
+        NotaResponseDTO response = dtoMapper.toNotaResponseDTO(notaGuardada);
+        response.setAlumno_id(alumno.getId());
+        response.setMateria_id(materia.getId());
+        
+        return response;
     }
 
     public List<NotaResponseDTO> obtenerNotasPorAlumno(Long alumnoId) {
         List<Nota> notas = notaRepository.findByAlumnoId(alumnoId);
-        return dtoMapper.toNotaResponseDTOList(notas);
+        
+        return notas.stream().map(nota -> {
+            NotaResponseDTO response = dtoMapper.toNotaResponseDTO(nota);
+            response.setAlumno_id(nota.getAlumno().getId());
+            response.setMateria_id(nota.getMateria().getId());
+            return response;
+        }).collect(Collectors.toList());
     }
 }
